@@ -9,6 +9,9 @@
 namespace helix {
 
 void PrintEtaEstimator::reset() {
+    preparation_duration_s_ = 0;
+    preparation_progress_pct_ = 0.0;
+    seen_progress_ = false;
     smoothed_remaining_ = 0.0;
     has_smoothed_ = false;
     last_duration_s_ = 0;
@@ -20,6 +23,16 @@ int PrintEtaEstimator::remaining_seconds(const PrintEtaInputs& in) {
     const double fraction =
         in.progress_fraction >= 0.0 ? std::min(in.progress_fraction, 1.0) : in.progress_pct / 100.0;
     const double pct = fraction * 100.0;
+    if (in.print_duration_s < preparation_duration_s_) {
+        preparation_duration_s_ = 0;
+        preparation_progress_pct_ = 0.0;
+    }
+    if (!seen_progress_ && pct < 1.0 && in.preprint_remaining_s > 0) {
+        preparation_duration_s_ = std::max(0, in.print_duration_s);
+        preparation_progress_pct_ = pct;
+    }
+    if (pct >= 1.0)
+        seen_progress_ = true;
 
     // Still preparing: what is left is the rest of the prep plus the whole job.
     // Below 1% is still preparing: the file's header and thumbnails put byte
@@ -42,7 +55,8 @@ int PrintEtaEstimator::remaining_seconds(const PrintEtaInputs& in) {
         // turns any rate estimate into noise, so the slicer's number stands alone.
         raw_remaining = in.slicer_estimate_s * (1.0 - fraction);
     } else if (in.print_duration_s > 0) {
-        raw_remaining = in.print_duration_s * (1.0 - fraction) / fraction;
+        raw_remaining = std::max(0, in.print_duration_s - preparation_duration_s_) * (100.0 - pct) /
+                        (pct - preparation_progress_pct_);
 
         // Early on, damp the extrapolation toward the slicer's estimate. The
         // weight falls to zero at kBlendBelowPct, so the two agree at the

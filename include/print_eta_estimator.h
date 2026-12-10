@@ -69,6 +69,10 @@ class PrintEtaEstimator {
     double smooth(double raw_remaining, int duration_s, double fraction);
     static int whole_seconds(double seconds);
 
+    int preparation_duration_s_ = 0;
+    double preparation_progress_pct_ = 0.0;
+    bool seen_progress_ = false;
+
     double smoothed_remaining_ = 0.0;
     bool has_smoothed_ = false;
     int last_duration_s_ = 0;   ///< print_duration of the previous sample

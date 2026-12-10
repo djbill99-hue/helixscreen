@@ -372,6 +372,7 @@ src/system/post_op_cooldown_manager.cpp
 src/system/log_redact.cpp
 src/system/preset_materials.cpp
 src/system/prerender_size_class.cpp
+src/system/printer_image_filament.cpp
 src/system/prerendered_images.cpp
 src/system/printer_image_manager.cpp
 src/system/printer_image_regions.cpp

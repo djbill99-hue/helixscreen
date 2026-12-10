@@ -254,3 +254,36 @@ TEST_CASE("ETA: inputs that support no answer say so rather than saying zero", "
     // Underway, but with neither a clock nor an estimate to go on.
     CHECK(est.remaining_seconds(job(40, 0, 0)) == PrintEtaEstimator::kNoEstimate);
 }
+
+TEST_CASE("ETA: observed preparation is not extrapolated as printing", "[print][eta][prep_clock]") {
+    PrintEtaEstimator est;
+    auto prep = job(0, 600, 1000);
+    prep.preprint_remaining_s = 30;
+    REQUIRE(est.remaining_seconds(prep) == 1030);
+    // Ten minutes of preparation, then 500 seconds printing half the job.
+    CHECK(est.remaining_seconds(job(50, 1100, 1000)) == 500);
+}
+
+TEST_CASE("ETA: a backend that resets its clock after preparation is not subtracted twice",
+          "[print][eta][prep_clock]") {
+    PrintEtaEstimator est;
+    auto prep = job(0, 600, 1000);
+    prep.preprint_remaining_s = 30;
+    (void)est.remaining_seconds(prep);
+    CHECK(est.remaining_seconds(job(50, 500, 1000)) == 500);
+}
+
+TEST_CASE("ETA: reconnecting mid-print does not guess a preparation offset",
+          "[print][eta][prep_clock]") {
+    PrintEtaEstimator est;
+    CHECK(est.remaining_seconds(job(50, 1100, 1000)) == 1100);
+}
+
+TEST_CASE("ETA: preparation offset is forgotten for the next print", "[print][eta][prep_clock]") {
+    PrintEtaEstimator est;
+    auto prep = job(0, 600, 1000);
+    prep.preprint_remaining_s = 30;
+    (void)est.remaining_seconds(prep);
+    est.reset();
+    CHECK(est.remaining_seconds(job(50, 500, 1000)) == 500);
+}
