@@ -2,7 +2,7 @@
 #pragma once
 
 #include "async_lifetime_guard.h"
-#include "observer_guard.h"
+#include "ui_observer_guard.h"
 #include "printer_image_filament.h"
 
 #include <functional>
