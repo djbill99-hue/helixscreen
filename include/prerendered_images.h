@@ -130,6 +130,9 @@ get_cached_printer_image_path(const std::string& source_image_path, int width, i
  * @param output_path Filesystem path for the output .bin file
  * @return true on success
  */
+/// True when the file behind an LVGL image path (A: prefix or none) is on disk.
+bool printer_image_source_exists(const std::string& source_image_path);
+
 bool generate_cached_printer_image(const std::string& source_image_path, int width, int height,
                                    const std::string& output_path,
                                    const PrinterImageFilamentPalette& palette = {});
